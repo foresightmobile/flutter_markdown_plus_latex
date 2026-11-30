@@ -1,6 +1,6 @@
-# Flutter Markdown PLus Latex
+# Flutter Markdown Plus LaTeX
 
-[![Coverage Status](https://coveralls.io/repos/github/xushengs/flutter_markdown_plus_latex/badge.svg?branch=main)](https://coveralls.io/github/xushengs/flutter_markdown_plus_latex?branch=main) [![Pub Version](https://img.shields.io/pub/v/flutter_markdown_plus_latex)](https://pub.dev/packages/flutter_markdown_plus_latex)
+[![Pub Version](https://img.shields.io/pub/v/flutter_markdown_plus_latex)](https://pub.dev/packages/flutter_markdown_plus_latex)
 
 This extension is created to enhance the functionality of the [flutter_markdown_plus](https://pub.dev/packages/flutter_markdown_plus) package by adding support for rendering LaTeX in markdown. The rendering of LaTeX is achieved through the utilization of the [flutter_math_fork](https://pub.dev/packages/flutter_math_fork) package. The package was forked from the [flutter_markdown_latex](https://pub.dev/packages/flutter_markdown_latex) package and that this is an updated package to work with the [flutter_markdown_plus](https://pub.dev/packages/flutter_markdown_plus) package.
 
@@ -35,6 +35,10 @@ In particular, when \(a=0\), this expansion is called the Maclaurin series.
 ![Example](https://github.com/foresightmobile/flutter_markdown_plus_latex/raw/main/doc/img/demo.jpg)
 
 ## Getting Started
+
+### Compatibility
+
+Version `1.1.0` requires Flutter `>=3.35.0` and Dart `^3.9.0`. Apps on older Flutter versions continue resolving `1.0.5`.
 
 ### Add dependency
 
@@ -77,4 +81,32 @@ MarkdownBody(
     [LatexInlineSyntax()],
   ),
 ),
+```
+
+### With GitHub Flavored Markdown (tables, code blocks, etc.)
+
+Passing `md.ExtensionSet([LatexBlockSyntax()], [LatexInlineSyntax()])` replaces the default syntaxes, so tables and fenced code blocks will not render. Spread `md.ExtensionSet.gitHubFlavored` into your `ExtensionSet` to keep them working alongside LaTeX:
+
+```dart
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:flutter_markdown_plus_latex/flutter_markdown_plus_latex.dart';
+import 'package:markdown/markdown.dart' as md;
+
+MarkdownBody(
+  selectable: true,
+  data: markdownText,
+  builders: {
+    'latex': LatexElementBuilder(),
+  },
+  extensionSet: md.ExtensionSet(
+    [
+      ...md.ExtensionSet.gitHubFlavored.blockSyntaxes,
+      LatexBlockSyntax(),
+    ],
+    [
+      ...md.ExtensionSet.gitHubFlavored.inlineSyntaxes,
+      LatexInlineSyntax(),
+    ],
+  ),
+)
 ```
