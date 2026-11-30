@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0-dev.1
+
+- Raised minimum supported versions to Flutter `>=3.35.0` and Dart `^3.9.0` (apps on older Flutter versions continue resolving `1.0.5`).
+- Updated `flutter_markdown_plus` dependency to `^1.1.0-dev.1`.
+- Switched `lib/src/latex_element_builder.dart` from `material.dart` to `widgets.dart`.
+- Updated the example app to the Flutter 3.50.1 template (Gradle KTS, Java 17, UIScene, and `flutter_bootstrap.js`).
+- Replaced `golden_toolkit` with `flutter_test`'s `matchesGoldenFile`, adding tight-cropped goldens and TeX AST/widget assertions, and pinned the CI and publish workflows.
+
 ## 1.0.5
 
 - Updated flutter_markdown_plus dependency to ^1.0.5
