@@ -66,7 +66,7 @@ const Map<String, _LatexSnapshotCase> _snapshotCases = {
     markdown: 'latex: \$c = \\pm\\sqrt{a^2 + b^2}\$',
     mathStyles: [MathStyle.text],
     expectedTex: [r'c = \pm\sqrt{a^2 + b^2}'],
-    expectedTexts: ['latex: '],
+    expectedTexts: ['latex: \uFFFC'],
   ),
   'inline latex': _LatexSnapshotCase(
     markdown: '''
@@ -74,7 +74,7 @@ This is inline latex: \$c = \\pm\\sqrt{a^2 + b^2}\$
 ''',
     mathStyles: [MathStyle.text],
     expectedTex: [r'c = \pm\sqrt{a^2 + b^2}'],
-    expectedTexts: ['This is inline latex: '],
+    expectedTexts: ['This is inline latex: \uFFFC'],
   ),
   'block latex': _LatexSnapshotCase(
     markdown: '''
@@ -137,7 +137,7 @@ This is not inline latex: \$\$\$c = \\pm\\sqrt{a^2 + b^2}\$\$\$
     markdown: 'not latex 300\$ 400\$',
     mathStyles: [MathStyle.text],
     expectedTex: [' 400'],
-    expectedTexts: ['not latex 300'],
+    expectedTexts: ['not latex 300\uFFFC'],
   ),
   'block latex with \$ inside': _LatexSnapshotCase(
     markdown: '''
@@ -159,44 +159,44 @@ a\$}''',
     markdown: 'this is inline latex: \$a\\raisebox{0.25em}{\$b\$}c\$',
     mathStyles: [MathStyle.text],
     expectedTex: [r'a\raisebox{0.25em}{$b$}c'],
-    expectedTexts: ['this is inline latex: '],
+    expectedTexts: ['this is inline latex: \uFFFC'],
   ),
   'inline latex with a question mark after': _LatexSnapshotCase(
     markdown: 'this is inline latex: \$x\$?',
     mathStyles: [MathStyle.text],
     expectedTex: ['x'],
-    expectedTexts: ['this is inline latex: ', '?'],
+    expectedTexts: ['this is inline latex: \uFFFC?'],
   ),
   'inline latex with an exclamation mark after': _LatexSnapshotCase(
     markdown: 'this is inline latex: \$x\$!',
     mathStyles: [MathStyle.text],
     expectedTex: ['x'],
-    expectedTexts: ['this is inline latex: ', '!'],
+    expectedTexts: ['this is inline latex: \uFFFC!'],
   ),
   'inline latex with a period after': _LatexSnapshotCase(
     markdown: 'this is inline latex: \$x\$.',
     mathStyles: [MathStyle.text],
     expectedTex: ['x'],
-    expectedTexts: ['this is inline latex: ', '.'],
+    expectedTexts: ['this is inline latex: \uFFFC.'],
   ),
   'inline latex with a comma after': _LatexSnapshotCase(
     markdown: 'this is inline latex: \$x\$,',
     mathStyles: [MathStyle.text],
     expectedTex: ['x'],
-    expectedTexts: ['this is inline latex: ', ','],
+    expectedTexts: ['this is inline latex: \uFFFC,'],
   ),
   'inline latex with a colon after': _LatexSnapshotCase(
     markdown: 'this is inline latex: \$x\$:',
     mathStyles: [MathStyle.text],
     expectedTex: ['x'],
-    expectedTexts: ['this is inline latex: ', ':'],
+    expectedTexts: ['this is inline latex: \uFFFC:'],
   ),
   'inline latex \$\$...\$': _LatexSnapshotCase(
     markdown: 'this is not latex: \$\$a\\raisebox{0.25em}{\$b\$}c\$',
     mathStyles: [MathStyle.text],
     expectParseError: true,
     expectedTexts: [
-      'this is not latex: ',
+      'this is not latex: \uFFFC',
       "Parser Error: Can't use function '\$' in math mode",
     ],
   ),
@@ -205,7 +205,7 @@ a\$}''',
     mathStyles: [MathStyle.text],
     expectParseError: true,
     expectedTexts: [
-      'this is not latex: ',
+      'this is not latex: \uFFFC',
       "Parser Error: Can't use function '\$' in math mode",
     ],
   ),
@@ -213,7 +213,9 @@ a\$}''',
     markdown: 'must include space between latex and end delimiter: \$ \\\$ \$',
     mathStyles: [MathStyle.text],
     expectedTex: [r' \$ '],
-    expectedTexts: ['must include space between latex and end delimiter: '],
+    expectedTexts: [
+      'must include space between latex and end delimiter: \uFFFC',
+    ],
   ),
   'block slash \$': _LatexSnapshotCase(
     markdown: '''
@@ -242,7 +244,7 @@ this is latex: **pi:** \$\\pi\$ **theta:** \$\\theta\$
 ''',
     mathStyles: [MathStyle.text, MathStyle.text],
     expectedTex: [r'\pi', r'\theta'],
-    expectedTexts: ['this is latex: pi: ', ' theta: '],
+    expectedTexts: ['this is latex: pi: \uFFFC theta: \uFFFC'],
   ),
   'multiple inline latex \$\$': _LatexSnapshotCase(
     markdown: '''
@@ -294,7 +296,7 @@ OpenAI inline latex \\( f(x) = \\sum_{i=0}^{n} \\frac{a_i}{1+x} \\)
 ''',
     mathStyles: [MathStyle.text],
     expectedTex: [r' f(x) = \sum_{i=0}^{n} \frac{a_i}{1+x} '],
-    expectedTexts: ['OpenAI inline latex '],
+    expectedTexts: ['OpenAI inline latex \uFFFC'],
   ),
   'OpenAI block latex': _LatexSnapshotCase(
     markdown: '''
