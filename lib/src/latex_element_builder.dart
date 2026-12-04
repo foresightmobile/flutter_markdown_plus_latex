@@ -10,6 +10,12 @@ class LatexElementBuilder extends MarkdownElementBuilder {
   final TextStyle? textStyle;
 
   /// The text scale factor to apply to the text.
+  ///
+  /// For inline math ([MathStyle.text]), the enclosing paragraph already applies
+  /// the ambient [TextScaler] to the [WidgetSpan] child, so `1` is passed to
+  /// [Math.tex] when this is `null` to prevent double scaling; an explicit
+  /// value multiplies the paragraph's ambient [TextScaler]. For display math
+  /// ([MathStyle.display]), this value is passed directly to [Math.tex].
   final double? textScaleFactor;
 
   @override
@@ -34,37 +40,36 @@ class LatexElementBuilder extends MarkdownElementBuilder {
         mathStyle = MathStyle.text;
     }
 
-    // Block math: scrollable container is appropriate.
+    final Widget scrollableMath = SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.antiAlias,
+      child: Math.tex(
+        text,
+        textStyle: textStyle,
+        mathStyle: mathStyle,
+        textScaleFactor: mathStyle == MathStyle.display
+            ? textScaleFactor
+            : (textScaleFactor ?? 1),
+      ),
+    );
+
+    // Block math: scrollable container directly is appropriate.
     if (mathStyle == MathStyle.display) {
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.antiAlias,
-        child: Math.tex(
-          text,
-          textStyle: textStyle,
-          mathStyle: mathStyle,
-          textScaleFactor: textScaleFactor,
-        ),
-      );
+      return scrollableMath;
     }
 
     // Inline math: return Text.rich so flutter_markdown_plus's
     // _mergeInlineChildren can recognise it as a text widget and merge it
     // with adjacent text spans into a single RichText. Returning an opaque
-    // widget (e.g. SingleChildScrollView) breaks the merge chain and causes
-    // each surrounding text segment to become a full-width RichText, which
-    // produces unwanted line breaks around inline math expressions.
+    // widget (e.g. SingleChildScrollView) directly breaks the merge chain and
+    // causes each surrounding text segment to become a full-width RichText,
+    // producing unwanted line breaks around inline math expressions.
     return Text.rich(
       TextSpan(
         children: [
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
-            child: Math.tex(
-              text,
-              textStyle: textStyle,
-              mathStyle: mathStyle,
-              textScaleFactor: textScaleFactor,
-            ),
+            child: scrollableMath,
           ),
         ],
       ),

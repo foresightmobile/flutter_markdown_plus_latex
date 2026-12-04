@@ -9,6 +9,8 @@ import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:markdown/markdown.dart' as md;
 
+import 'golden_diff_comparator.dart';
+
 const _goldensEnabled = bool.fromEnvironment('GOLDENS');
 
 Future<void> _loadMathFonts() async {
@@ -36,11 +38,41 @@ Future<void> _loadMathFonts() async {
 
 Widget _buildMarkdownTestApp({
   required String data,
+  Key? markdownKey,
   bool selectable = false,
   double width = 360,
   Key? previewKey,
+  TextScaler? textScaler,
+  double? latexTextScaleFactor,
+  md.ExtensionSet? extensionSet,
+  TableColumnWidth? tableColumnWidth,
+  Widget Function(Widget child)? wrapBody,
 }) {
+  Widget markdown = MarkdownBody(
+    key: markdownKey,
+    selectable: selectable,
+    data: data,
+    builders: {
+      'latex': LatexElementBuilder(textScaleFactor: latexTextScaleFactor),
+    },
+    extensionSet:
+        extensionSet ??
+        md.ExtensionSet([LatexBlockSyntax()], [LatexInlineSyntax()]),
+    styleSheet: MarkdownStyleSheet(
+      p: const TextStyle(fontSize: 16, fontFamily: 'Ahem'),
+      tableColumnWidth: tableColumnWidth,
+    ),
+  );
+  if (wrapBody != null) {
+    markdown = wrapBody(markdown);
+  }
   return MaterialApp(
+    builder: textScaler == null
+        ? null
+        : (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+            child: child!,
+          ),
     home: Scaffold(
       body: Align(
         alignment: Alignment.topLeft,
@@ -52,18 +84,7 @@ Widget _buildMarkdownTestApp({
               width: width,
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: MarkdownBody(
-                  selectable: selectable,
-                  data: data,
-                  builders: {'latex': LatexElementBuilder()},
-                  extensionSet: md.ExtensionSet(
-                    [LatexBlockSyntax()],
-                    [LatexInlineSyntax()],
-                  ),
-                  styleSheet: MarkdownStyleSheet(
-                    p: const TextStyle(fontSize: 16, fontFamily: 'Ahem'),
-                  ),
-                ),
+                child: markdown,
               ),
             ),
           ),
@@ -75,7 +96,18 @@ Widget _buildMarkdownTestApp({
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(_loadMathFonts);
+  setUpAll(() async {
+    if (_goldensEnabled) {
+      final GoldenFileComparator current = goldenFileComparator;
+      if (current is LocalFileComparator) {
+        goldenFileComparator = GoldenDiffComparator(
+          Uri.parse('${current.basedir}test.dart'),
+          tolerance: 0.001,
+        );
+      }
+    }
+    await _loadMathFonts();
+  });
 
   testWidgets('inline math stays on the same line as surrounding text', (
     tester,
@@ -408,5 +440,173 @@ After
     );
 
     expect(built, isA<SizedBox>());
+  });
+
+  testWidgets('inline math scales once under system TextScaler.linear(2.0)', (
+    tester,
+  ) async {
+    for (final selectable in [false, true]) {
+      await tester.pumpWidget(
+        _buildMarkdownTestApp(
+          markdownKey: UniqueKey(),
+          width: 480,
+          selectable: selectable,
+          data: r'Before $x+y$ after.',
+          textScaler: TextScaler.noScaling,
+        ),
+      );
+      final baseSize = tester.getRect(find.byType(Math)).size;
+
+      await tester.pumpWidget(
+        _buildMarkdownTestApp(
+          markdownKey: UniqueKey(),
+          width: 480,
+          selectable: selectable,
+          data: r'Before $x+y$ after.',
+          textScaler: const TextScaler.linear(2.0),
+        ),
+      );
+      final scaledSize = tester.getRect(find.byType(Math)).size;
+
+      expect(
+        scaledSize.width / baseSize.width,
+        closeTo(2.0, 0.05),
+        reason: 'selectable=$selectable width must scale 2x, not 4x',
+      );
+      expect(
+        scaledSize.height / baseSize.height,
+        closeTo(2.0, 0.05),
+        reason: 'selectable=$selectable height must scale 2x, not 4x',
+      );
+    }
+  });
+
+  testWidgets(
+    'explicit textScaleFactor multiplies ambient TextScaler for inline math',
+    (tester) async {
+      await tester.pumpWidget(
+        _buildMarkdownTestApp(
+          markdownKey: UniqueKey(),
+          width: 480,
+          data: r'Before $x+y$ after.',
+          textScaler: TextScaler.noScaling,
+        ),
+      );
+      final baseSize = tester.getRect(find.byType(Math)).size;
+
+      await tester.pumpWidget(
+        _buildMarkdownTestApp(
+          markdownKey: UniqueKey(),
+          width: 480,
+          data: r'Before $x+y$ after.',
+          textScaler: TextScaler.noScaling,
+          latexTextScaleFactor: 1.2,
+        ),
+      );
+      final explicitAt1x = tester.getRect(find.byType(Math)).size;
+      expect(explicitAt1x.width / baseSize.width, closeTo(1.2, 0.05));
+      expect(explicitAt1x.height / baseSize.height, closeTo(1.2, 0.05));
+
+      await tester.pumpWidget(
+        _buildMarkdownTestApp(
+          markdownKey: UniqueKey(),
+          width: 480,
+          data: r'Before $x+y$ after.',
+          textScaler: const TextScaler.linear(2.0),
+          latexTextScaleFactor: 1.2,
+        ),
+      );
+      final explicitAt2x = tester.getRect(find.byType(Math)).size;
+      expect(explicitAt2x.width / baseSize.width, closeTo(2.4, 0.1));
+      expect(explicitAt2x.height / baseSize.height, closeTo(2.4, 0.1));
+    },
+  );
+
+  testWidgets(
+    'wide inline math scrolls horizontally without overflowing in narrow column',
+    (tester) async {
+      await tester.pumpWidget(
+        _buildMarkdownTestApp(
+          width: 160,
+          data:
+              r'Before $a+b+c+d+e+f+g+h+i+j+k+l+m+n+o+p+q+r+s+t+u+v+w$ after.',
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+
+      final math = find.byType(Math);
+      expect(math, findsOneWidget);
+      expect(tester.widget<Math>(math).mathStyle, MathStyle.text);
+
+      final scroller = find.ancestor(
+        of: math,
+        matching: find.byType(SingleChildScrollView),
+      );
+      expect(scroller, findsOneWidget);
+      expect(
+        tester.widget<SingleChildScrollView>(scroller).scrollDirection,
+        Axis.horizontal,
+      );
+
+      final scrollable = find.descendant(
+        of: scroller,
+        matching: find.byType(Scrollable),
+      );
+      final scrollableState = tester.state<ScrollableState>(scrollable);
+      expect(scrollableState.position.maxScrollExtent, greaterThan(0));
+
+      await tester.drag(scroller, const Offset(-80, 0));
+      await tester.pump();
+      expect(scrollableState.position.pixels, greaterThan(0));
+    },
+  );
+
+  testWidgets('inline math works inside tables (intrinsic and flex columns)', (
+    tester,
+  ) async {
+    final gfmWithLatex = md.ExtensionSet(
+      [LatexBlockSyntax(), ...md.ExtensionSet.gitHubFlavored.blockSyntaxes],
+      [LatexInlineSyntax(), ...md.ExtensionSet.gitHubFlavored.inlineSyntaxes],
+    );
+    const tableMarkdown = '''
+| Label | Formula |
+| --- | --- |
+| Sum | Text \$x+y\$ end |
+| Pyth | \$a^2 + b^2 = c^2\$ |
+''';
+
+    for (final columnWidth in const <TableColumnWidth>[
+      IntrinsicColumnWidth(),
+      FlexColumnWidth(),
+    ]) {
+      await tester.pumpWidget(
+        _buildMarkdownTestApp(
+          width: 400,
+          data: tableMarkdown,
+          extensionSet: gfmWithLatex,
+          tableColumnWidth: columnWidth,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.byType(Table), findsOneWidget);
+      expect(find.byType(Math), findsNWidgets(2));
+    }
+  });
+
+  testWidgets('inline math works inside IntrinsicWidth and IntrinsicHeight', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _buildMarkdownTestApp(
+        width: 400,
+        data: r'Inline $x^2 + y$ math.',
+        wrapBody: (child) =>
+            IntrinsicWidth(child: IntrinsicHeight(child: child)),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(Math), findsOneWidget);
   });
 }
