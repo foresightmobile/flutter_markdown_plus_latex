@@ -609,4 +609,46 @@ After
     expect(tester.takeException(), isNull);
     expect(find.byType(Math), findsOneWidget);
   });
+
+  testWidgets(
+    'inline math parse error scales once under system TextScaler.linear(2.0)',
+    (tester) async {
+      for (final selectable in [false, true]) {
+        await tester.pumpWidget(
+          _buildMarkdownTestApp(
+            markdownKey: UniqueKey(),
+            width: 360,
+            selectable: selectable,
+            data: r'A $\invalid{$ b.',
+            textScaler: TextScaler.noScaling,
+          ),
+        );
+        expect(tester.widget<Math>(find.byType(Math)).parseError, isNotNull);
+        final baseSize = tester.getRect(find.byType(Math)).size;
+
+        await tester.pumpWidget(
+          _buildMarkdownTestApp(
+            markdownKey: UniqueKey(),
+            width: 360,
+            selectable: selectable,
+            data: r'A $\invalid{$ b.',
+            textScaler: const TextScaler.linear(2.0),
+          ),
+        );
+        expect(tester.widget<Math>(find.byType(Math)).parseError, isNotNull);
+        final scaledSize = tester.getRect(find.byType(Math)).size;
+
+        expect(
+          scaledSize.width / baseSize.width,
+          closeTo(2.0, 0.1),
+          reason: 'selectable=$selectable error width must scale 2x, not 4x',
+        );
+        expect(
+          scaledSize.height / baseSize.height,
+          closeTo(2.0, 0.1),
+          reason: 'selectable=$selectable error height must scale 2x, not 4x',
+        );
+      }
+    },
+  );
 }

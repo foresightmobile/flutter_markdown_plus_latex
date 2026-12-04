@@ -69,7 +69,10 @@ class LatexElementBuilder extends MarkdownElementBuilder {
         children: [
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
-            child: scrollableMath,
+            // Neutralize ambient MediaQuery text scaling inside the WidgetSpan
+            // so RenderParagraph's own TextScaler applies once to both Math.tex
+            // and its SelectableText parse-error fallback.
+            child: MediaQuery.withNoTextScaling(child: scrollableMath),
           ),
         ],
       ),
