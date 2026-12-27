@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0
+
+- Inline LaTeX now stays on the same line as the surrounding text. It is rendered with `Text.rich` instead of a bare `SingleChildScrollView`, which used to push the text on either side onto separate lines (#24; thanks to @frdteknikelektro for the fix in #14).
+  - Inline formulas wider than the available space still scroll horizontally, so they do not overflow narrow columns.
+  - The ambient text scale is applied once to inline formulas and to the fallback shown when a formula cannot be parsed. An explicit `textScaleFactor` on `LatexElementBuilder` now multiplies the ambient text scale for inline formulas; display formulas still use the value as given.
+- Added support for multiline `\[ ... \]` display formulas, such as `\begin{aligned} ... \end{aligned}` (#26, resolves #11; thanks to @FuadEfendi for the report and for #12).
+  - In a multiline block, the opening `\[` and the closing `\]` must each be on their own line.
+  - A single-line `\[ ... \]` is only treated as a block when it is on its own line. Text before it on the same line is no longer dropped, as it was in 1.1.0, and two formulas on one line now render separately.
+  - A block is only closed by the delimiter that opened it, so `$`, `$$` and `\[ ... \]` no longer close each other.
+  - Display delimiters can be indented by up to 3 spaces. Lines indented by 4 or more spaces, or by a tab, are treated as Markdown code blocks. This includes single-line `\[ ... \]`, which 1.1.0 rendered as a formula.
+  - Empty brackets no longer produce an empty formula, and a `\[` with no matching `\]` is left as ordinary text.
+
 ## 1.1.0
 
 - Raised minimum supported versions to Flutter `>=3.35.0` and Dart `^3.9.0` (apps on older Flutter versions continue resolving `1.0.5`).
