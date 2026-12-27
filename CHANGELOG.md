@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.2 - 2026-12-27
+
+Updates the README and the pub.dev package details. There are no code changes.
+
+### Changed
+
+- The README has a table showing which releases work with `flutter_markdown_plus` 1.x and 2.x, and which Flutter versions they need.
+- The first README example now keeps GitHub Flavored Markdown features such as tables, code blocks and strikethrough alongside LaTeX.
+- The README has an install command, a list of the supported delimiters, and a maintainers section.
+- The pub.dev page now has repository and issue tracker links, topics and a screenshot.
+
 ## 1.2.1
 
 - Widened the `flutter_markdown_plus` constraint from `^1.1.0` to `>=1.1.0 <3.0.0`, so this package can be used with `flutter_markdown_plus` 2.0.0, which supports `package:material_ui` and `package:cupertino_ui`.

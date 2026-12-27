@@ -1,10 +1,129 @@
 # Flutter Markdown Plus LaTeX
 
-[![Pub Version](https://img.shields.io/pub/v/flutter_markdown_plus_latex)](https://pub.dev/packages/flutter_markdown_plus_latex)
+[![pub version](https://img.shields.io/pub/v/flutter_markdown_plus_latex)](https://pub.dev/packages/flutter_markdown_plus_latex)
+[![pub points](https://img.shields.io/pub/points/flutter_markdown_plus_latex)](https://pub.dev/packages/flutter_markdown_plus_latex/score)
+[![CI](https://github.com/foresightmobile/flutter_markdown_plus_latex/actions/workflows/flutter.yaml/badge.svg?branch=main)](https://github.com/foresightmobile/flutter_markdown_plus_latex/actions/workflows/flutter.yaml)
 
-This extension is created to enhance the functionality of the [flutter_markdown_plus](https://pub.dev/packages/flutter_markdown_plus) package by adding support for rendering LaTeX in markdown. The rendering of LaTeX is achieved through the utilization of the [flutter_math_fork](https://pub.dev/packages/flutter_math_fork) package. The package was forked from the [flutter_markdown_latex](https://pub.dev/packages/flutter_markdown_latex) package and that this is an updated package to work with the [flutter_markdown_plus](https://pub.dev/packages/flutter_markdown_plus) package.
+Renders LaTeX formulas in Markdown displayed with [`flutter_markdown_plus`](https://pub.dev/packages/flutter_markdown_plus). The formulas are drawn by [`flutter_math_fork`](https://pub.dev/packages/flutter_math_fork).
 
-## Rendering Samples
+## Install
+
+```shell
+flutter pub add flutter_markdown_plus flutter_markdown_plus_latex
+```
+
+The examples below also import [`markdown`](https://pub.dev/packages/markdown) directly, so add that too:
+
+```shell
+flutter pub add markdown
+```
+
+The [compatibility table](#compatibility) shows which Flutter version each release needs.
+
+## Usage
+
+### With GitHub Flavored Markdown
+
+This setup renders tables, fenced code blocks, task lists and strikethrough as well as LaTeX:
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:flutter_markdown_plus_latex/flutter_markdown_plus_latex.dart';
+import 'package:markdown/markdown.dart' as md;
+
+const markdownText = r'''
+The area of a circle is ~~2πr~~ $\pi r^2$.
+
+| Shape  | Area          |
+| ------ | ------------- |
+| Circle | $\pi r^2$     |
+| Sphere | \(4 \pi r^2\) |
+''';
+
+class FormulaText extends StatelessWidget {
+  const FormulaText({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MarkdownBody(
+      data: markdownText,
+      builders: {
+        'latex': LatexElementBuilder(),
+      },
+      extensionSet: md.ExtensionSet(
+        [
+          ...md.ExtensionSet.gitHubFlavored.blockSyntaxes,
+          LatexBlockSyntax(),
+        ],
+        [
+          ...md.ExtensionSet.gitHubFlavored.inlineSyntaxes,
+          LatexInlineSyntax(),
+        ],
+      ),
+    );
+  }
+}
+```
+
+`flutter_markdown_plus` uses `md.ExtensionSet.gitHubFlavored` by default, and any `extensionSet` you pass replaces it. If you pass only the two LaTeX syntaxes, tables and the other GitHub features stop rendering. Spreading the `gitHubFlavored` syntaxes into your own set keeps them.
+
+### LaTeX and basic Markdown only
+
+If you don't need the GitHub features, pass the LaTeX syntaxes on their own:
+
+```dart
+MarkdownBody(
+  data: r'The hypotenuse is $c = \sqrt{a^2 + b^2}$.',
+  builders: {
+    'latex': LatexElementBuilder(),
+  },
+  extensionSet: md.ExtensionSet(
+    [LatexBlockSyntax()],
+    [LatexInlineSyntax()],
+  ),
+)
+```
+
+### Formula style
+
+Pass a `textStyle` or `textScaleFactor` to `LatexElementBuilder` to change how formulas look:
+
+```dart
+LatexElementBuilder(
+  textStyle: const TextStyle(color: Color(0xFF1565C0)),
+  textScaleFactor: 1.2,
+)
+```
+
+For inline formulas, `textScaleFactor` multiplies the text scale of the surrounding text. Display formulas use the value as given.
+
+## Supported syntax
+
+| Delimiters | Result |
+| --- | --- |
+| `$...$` or `\(...\)` | Inline formula, on the same line as the surrounding text |
+| `$$...$$` or `\[...\]` | Display formula |
+| `$$` or `\[` on its own line, closed by `$$` or `\]` on its own line | Display formula that can span several lines |
+
+Use the multiline form for environments such as `aligned`:
+
+```text
+\[
+\begin{aligned}
+(a + b)^2 &= (a + b)(a + b) \\
+          &= a^2 + 2ab + b^2
+\end{aligned}
+\]
+```
+
+- When a formula is written on one line, its closing delimiter must be followed by a space, the end of the line, or one of `?`, `!`, `.`, `,` and `:`.
+- `( ... )` and `[ ... ]` with a space inside each bracket are also treated as formulas, inline and display respectively.
+- Delimiters on their own line can be indented by up to three spaces. Markdown treats lines indented by four or more as code.
+- Formulas wider than the available space scroll horizontally.
+- In Dart code, put the Markdown in a raw string (`r'...'`) so you don't have to escape `$` and `\`.
+
+## Rendering sample
 
 ```text
 This is inline latex: $f(x) = \sum_{i=0}^{n} \frac{a_i}{1+x}$
@@ -32,81 +151,22 @@ where \(f(x)\) is the function to be expanded, \(a\) is the expansion point, \(f
 In particular, when \(a=0\), this expansion is called the Maclaurin series.
 ```
 
-![Example](https://github.com/foresightmobile/flutter_markdown_plus_latex/raw/main/doc/img/demo.jpg)
+![Inline and display LaTeX formulas rendered inside Markdown text](https://raw.githubusercontent.com/foresightmobile/flutter_markdown_plus_latex/main/doc/img/demo.jpg)
 
-## Getting Started
+The [example app](https://github.com/foresightmobile/flutter_markdown_plus_latex/tree/main/example) displays a similar document.
 
-### Compatibility
+## Compatibility
 
-Version `1.1.0` requires Flutter `>=3.35.0` and Dart `^3.9.0`. Apps on older Flutter versions continue resolving `1.0.5`.
+| `flutter_markdown_plus_latex` | `flutter_markdown_plus` | Flutter |
+| --- | --- | --- |
+| `1.2.1`, `1.2.2` | `>=1.1.0 <3.0.0` | `>=3.35.0` (`flutter_markdown_plus` 2.x needs `>=3.47.0`) |
+| `1.1.0`, `1.2.0` | `^1.1.0` | `>=3.35.0` |
+| `1.0.5` | `^1.0.5` | `>=3.27.1`, for apps on Flutter versions before 3.35.0 |
 
-### Add dependency
+`flutter pub get` picks versions that support your Flutter version.
 
-Add `flutter_markdown_plus_latex` to your `pubspec.yaml` dependencies.
+## Maintainers and credits
 
-### Import it
+Maintained by [Foresight Mobile](https://foresightmobile.com/): [Gareth Reese](https://github.com/gazreese) and [Marko Radisavljevic](https://github.com/Prototypev1).
 
-```dart
-import 'package:flutter_markdown_plus_latex/flutter_markdown_plus_latex.dart';
-```
-
-### Render it
-
-```dart
-// with default text style
-MarkdownBody(
-  selectable: true,
-  data: 'latex: \$c = \\pm\\sqrt{a^2 + b^2}\$',
-  builders: {
-    'latex': LatexElementBuilder(),
-  },
-  extensionSet: md.ExtensionSet(
-    [LatexBlockSyntax()],
-    [LatexInlineSyntax()],
-  ),
-),
-
-// with custom text style
-MarkdownBody(
-  selectable: true,
-  data: 'latex: \$c = \\pm\\sqrt{a^2 + b^2}\$',
-  builders: {
-    'latex': LatexElementBuilder(
-      textStyle: const TextStyle(color: Colors.blue),
-      textScaleFactor: 1.2,
-    ),
-  },
-  extensionSet: md.ExtensionSet(
-    [LatexBlockSyntax()],
-    [LatexInlineSyntax()],
-  ),
-),
-```
-
-### With GitHub Flavored Markdown (tables, code blocks, etc.)
-
-Passing `md.ExtensionSet([LatexBlockSyntax()], [LatexInlineSyntax()])` replaces the default syntaxes, so tables and fenced code blocks will not render. Spread `md.ExtensionSet.gitHubFlavored` into your `ExtensionSet` to keep them working alongside LaTeX:
-
-```dart
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
-import 'package:flutter_markdown_plus_latex/flutter_markdown_plus_latex.dart';
-import 'package:markdown/markdown.dart' as md;
-
-MarkdownBody(
-  selectable: true,
-  data: markdownText,
-  builders: {
-    'latex': LatexElementBuilder(),
-  },
-  extensionSet: md.ExtensionSet(
-    [
-      ...md.ExtensionSet.gitHubFlavored.blockSyntaxes,
-      LatexBlockSyntax(),
-    ],
-    [
-      ...md.ExtensionSet.gitHubFlavored.inlineSyntaxes,
-      LatexInlineSyntax(),
-    ],
-  ),
-)
-```
+Forked from [`flutter_markdown_latex`](https://pub.dev/packages/flutter_markdown_latex), built for [`flutter_markdown_plus`](https://pub.dev/packages/flutter_markdown_plus).
