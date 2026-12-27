@@ -20,7 +20,7 @@ class LatexElementBuilder extends MarkdownElementBuilder {
     TextStyle? parentStyle,
   ) {
     final String text = element.textContent;
-    if (text.isEmpty) {
+    if (text.trim().isEmpty) {
       return const SizedBox();
     }
 
