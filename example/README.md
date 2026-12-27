@@ -1,16 +1,12 @@
-# example
+# LaTeX example app
 
-A new Flutter project.
+A one-screen app that renders inline and display LaTeX formulas in a `Markdown` widget. The code is in
+[`lib/main.dart`](https://github.com/foresightmobile/flutter_markdown_plus_latex/blob/main/example/lib/main.dart).
 
-## Getting Started
+From the repository root, run:
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```shell
+cd example
+flutter pub get
+flutter run
+```
