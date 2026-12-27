@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+- Widened the `flutter_markdown_plus` constraint from `^1.1.0` to `>=1.1.0 <3.0.0`, so this package can be used with `flutter_markdown_plus` 2.0.0, which supports `package:material_ui` and `package:cupertino_ui`.
+  - The minimum supported versions are unchanged at Flutter `>=3.35.0` and Dart `^3.9.0`. `flutter_markdown_plus` 2.0.0 itself needs Flutter `>=3.47.0`, so apps on Flutter 3.35 to 3.46 continue resolving `flutter_markdown_plus` 1.1.x or 1.2.x.
+
 ## 1.2.0
 
 - Inline LaTeX now stays on the same line as the surrounding text. It is rendered with `Text.rich` instead of a bare `SingleChildScrollView`, which used to push the text on either side onto separate lines (#24; thanks to @frdteknikelektro for the fix in #14).
